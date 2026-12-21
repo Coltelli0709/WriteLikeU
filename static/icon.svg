@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>WriteLikeU</title>
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2=".65" y2="1">
+      <stop stop-color="#A6C2D9"/>
+      <stop offset="1" stop-color="#799DBF"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="496" height="496" rx="116" fill="url(#blue)"/>
+  <g fill="#fff">
+    <path fill-rule="evenodd" d="M81 144 Q81 132 93 129 L138 119 Q149 117 149 129 L149 330 L250 306 L258 344 L95 392 Q81 396 81 382 Z
+      M101 148 L101 371 L232 335 L232 324 L135 349 Q129 351 129 344 L129 141 Z"/>
+    <path d="M221 201 C220 181 230 169 248 166 C266 163 277 172 276 190 L270 297
+      C308 273 363 202 392 130 C400 111 413 108 427 115 C440 121 441 133 436 150
+      C420 204 402 265 409 297 C413 315 422 324 441 331
+      C447 334 446 342 437 345 C390 357 359 323 363 262
+      C338 296 303 332 263 350 C242 360 221 349 221 325 Z"/>
+  </g>
+</svg>
