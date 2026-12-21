@@ -7,7 +7,7 @@ OUT=ROOT/'version'
 PACKAGE=json.loads((ROOT/'electron/package.json').read_text(encoding='utf-8'))
 VERSION=PACKAGE['version']
 STATIC="""index.html icon.ico icon.png icon.svg classic.txt common.txt sheets.pdf classic.pdf
-ink.js guide.js studio.js learner.js fontkit.js books.js mobile.js""".split()
+ink.js guide.js studio.js learner.js fontkit.js books.js mobile.js navigation.js studio.css""".split()
 DESKTOP="""electron/main.js electron/preload.js electron/store.js electron/package.json
 electron/server.py app.py sheets.py handwriting.py requirements.txt""".split()
 RUNTIME="""chrome_100_percent.pak chrome_200_percent.pak d3dcompiler_47.dll electron.exe

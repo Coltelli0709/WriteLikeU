@@ -48,6 +48,21 @@ function storage(configDir,downloads,appRoot) {
     }
     if(!valid.test(id))throw Error('无效库编号')
     const file=path.join(dir,id+'.wlu')
+    if(op==='move'){
+      if(id===json.to||!valid.test(json.to))throw Error('目标库无效')
+      const dest=path.join(dir,json.to+'.wlu')
+      const previous=fs.existsSync(dest)?fs.readFileSync(dest,'utf8'):null
+      if(!fs.existsSync(file))throw Error('原库已移除，请刷新')
+      // Write the destination first. A power failure may duplicate a glyph, never lose it.
+      books('put',json.to,json.target)
+      try{books('put',id,json.remaining)}
+      catch(e){
+        try{if(previous===null)fs.unlinkSync(dest);else replace(dest,previous)}
+        catch{throw Error('原库未变更，目标库可能已有副本，请重新载入')}
+        throw e
+      }
+      return
+    }
     if(op==='put'&&typeof json==='string'&&json.length<=30*1024*1024){
       const book=JSON.parse(json)
       if(book.format!=='WriteLikeU'||book.version!==1)throw Error('无效字体库')

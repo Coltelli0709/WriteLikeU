@@ -147,7 +147,7 @@ async function renderMobile(data,plan){
 }
 if(mobile){
  for(const id of ['zip','font','autoFill'])$(id).hidden=true
- $('run').textContent='离线排版'
+ $('run').textContent='生成预览'
  $('report').textContent='安卓版生成图片型 PDF，可将字体库带到桌面版继续排版。'
  document.querySelector('header small').textContent='安卓离线版'
 }

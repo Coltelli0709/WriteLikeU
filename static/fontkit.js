@@ -121,6 +121,14 @@ const FontKit=(()=>{
   }
   return {variants,sequence,used,fallback}
  }
- return {N,pack,unpack,cleanBook,canvas,paint,bitmap,capture,ratio,parts,plan,random}
+ function transfer(source,destination,selection,move){
+  if(source===destination||!selection.size)throw Error('请选择写法和另一个目标库')
+  const add=source.glyphs.filter((_,i)=>selection.has(i))
+  if(add.length!==selection.size)throw Error('原字库已变化，请重新选择')
+  const target=cleanBook({...destination,glyphs:destination.glyphs.concat(add)})
+  const remaining=move?cleanBook({...source,glyphs:source.glyphs.filter((_,i)=>!selection.has(i))}):source
+  return {target,remaining}
+ }
+ return {N,pack,unpack,cleanBook,canvas,paint,bitmap,capture,ratio,parts,plan,random,transfer}
 })()
 if(typeof module!=='undefined')module.exports=FontKit

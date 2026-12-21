@@ -2,40 +2,24 @@
 <title>WriteLikeU · 手写工坊</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
-<style>
-*{box-sizing:border-box}body{margin:0;color:#273631;background:#faf9f5;font:14px/1.65 "Microsoft YaHei",sans-serif;--green:#226451}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{height:68px;padding:0 2vw;border-bottom:1px solid #deded6;background:white}b{font:italic bold 26px Georgia;color:var(--green)}small,p,summary{font-size:12px;color:#68746f}p{margin:8px 0}main{display:grid;grid-template-columns:minmax(312px,26%) 1fr minmax(252px,21%);height:calc(100vh - 68px)}aside{padding:20px;overflow:auto}h3{font-size:15px;margin:0 0 12px}h3 span{font:italic 17px Georgia;color:#ad6b40;margin-right:10px}hr{border:none;border-top:1px solid #deded6;margin:20px 0}button,.upload,input,textarea{font:inherit;color:inherit;border:1px solid #d7dbd4;border-radius:7px;background:white;padding:7px 11px;min-width:0}button,.upload,summary{cursor:pointer}button:hover,.upload:hover{border-color:#46816a;background:#edf5ed}button:disabled{opacity:.45;cursor:default}.primary{background:var(--green);color:white;border-color:transparent}.primary:hover{background:#174c3d}.wide,.upload,textarea{display:block;width:100%}.upload{text-align:center;border:1px dashed #92ac9e;color:var(--green);padding:13px 4px}textarea{resize:vertical;padding:12px;font:15px/1.85 Consolas,"Microsoft YaHei";margin-bottom:8px}input[type=range]{width:100%;accent-color:var(--green);padding:0;margin:9px 0 14px}input[type=color]{width:53px;height:32px;padding:4px}output{color:var(--green);font:14px Consolas}section{background:#e5e4dd;background-image:radial-gradient(#d1d0c9 .8px,transparent .8px);background-size:14px 14px;display:flex;flex-direction:column;min-width:0;min-height:0;padding:16px 22px}.stage{position:relative;flex:1;margin:14px 0;min-height:0}#frame{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 12px 28px #37270e28,0 2px 4px #37270e14}canvas{width:100%;display:block}.pin{width:18px;height:18px;position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:#24836b;border:3px solid white;cursor:move;box-shadow:0 1px 6px #0005;touch-action:none}footer{justify-content:center}footer button{padding:2px 12px}.sample{background:#eeefe9;padding:10px;margin-top:10px;border-radius:8px}.sample input{width:100%;padding:4px}.sample canvas{max-height:200px;object-fit:contain;margin:6px 0}.sample button{padding:1px 6px}#status{white-space:pre-wrap;overflow-wrap:anywhere}#status.bad{color:#b14728}#missing{max-height:128px;overflow:auto;overflow-wrap:anywhere}.row button{font-size:13px}
-@media(max-width:940px){main{display:flex;height:auto;flex-direction:column}section{height:80vh;order:1}aside{overflow:visible}aside:last-child{order:2}header small{display:none}header button{padding:6px}b{font-size:20px}}
-select,a{color:var(--green);font:inherit}select{max-width:100%;border-radius:6px;background:white;border:1px solid #d7dbd4;padding:6px}input[type=checkbox]{accent-color:var(--green)}#seed{width:92px}#report{overflow-wrap:anywhere;max-height:130px;overflow:auto}.sample select{font-size:12px}
-dialog{width:min(550px,95vw);border:0;border-radius:14px;color:inherit;padding:22px;background:#faf9f5}
-dialog::backdrop{background:#12251e77}#guideGrid{display:grid;grid-template-columns:repeat(10,1fr);background:white;margin:12px 0;border:1px solid #dde2da}
-#guideGrid span{border:1px solid #edf0eb;text-align:center;line-height:1.5;font:clamp(18px,4vw,25px)/1.5 KaiTi,serif}
-#guide textarea{margin:10px 0;font-size:14px}#guide .row{flex-wrap:wrap}#guide .upload{margin-top:12px}
-.sample input[name=chars]{font-family:monospace}.sample select{max-width:72%}
-header b{color:#587995;display:inline-flex;align-items:center;vertical-align:middle;gap:9px}
-header b::before{content:"";width:1.35em;height:1.35em;background:url(/static/icon.svg) center/contain no-repeat}
-#libraryDialog{width:min(720px,96vw);max-height:92vh}
-#libraryDialog .row{flex-wrap:wrap;justify-content:flex-start;margin:8px 0}
-#libraryDialog button{padding:6px 10px}
-#libraryDialog input[type=text]{flex:1}
-#libraryDialog .close{margin-left:auto}
-.glyphs{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px}
-.glyphs button{line-height:1.3;font-size:12px;overflow:hidden}
-.glyphs button[aria-pressed=true]{background:#d5eee4;box-shadow:inset 0 0 0 2px var(--green)}
-.glyphs canvas{border-radius:4px;margin-bottom:4px}
-#mix{background:#edf3f7;padding:10px;border-radius:8px;margin:8px 0}
-#mix .row{margin:5px 0}
-#mix select,#bookA{max-width:68%}
-#mix input{width:62px}
-#mix svg{width:100%;height:42px;background:white;border-radius:5px}
-#libraryMessage,#storageText{overflow-wrap:anywhere}
-#libraryMessage{position:sticky;bottom:0;background:#faf9f5;padding:7px;color:#265441}
-[hidden]{display:none!important}
-@media(max-width:600px){header b{font-size:17px}header .row{gap:4px}header .row button{font-size:11px;padding:5px}dialog{padding:14px}}
-</style>
-<header><div><b>WriteLikeU</b>　<small>手写工坊　/　本地处理</small></div><div class="row"><button id="pdf" disabled>PDF</button><button id="zip" disabled>LaTeX 源包</button><button id="png" class="primary" disabled>导出照片 ↓</button></div></header>
-<main><aside><h3><span>01</span>我的字样</h3>
-<div class="row"><label for="bookA">主字体</label><select id="bookA"><option value="">当前采集图片</option></select></div>
-<div class="row" style="margin:9px 0"><button id="manage" class="wide">字体库 · 选字生成与分享</button><button id="paths" hidden>存储</button></div>
+<link rel="stylesheet" href="/static/studio.css">
+<header><b>WriteLikeU</b>
+<nav aria-label="工作区"><button data-to="work"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5z M14 3v6h5 M9 13h6 M9 17h4"/></svg>作业排版</button><button id="manage" data-to="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 4h4v16H4z M11 4v16 M14 5l4-1 3 15-4 1z"/></svg>字体库</button><button data-to="capture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8V4h4 M17 4h4v4 M21 16v4h-4 M7 20H3v-4 M3 12h18 M9 8h6 M9 16h6"/></svg>采集</button></nav>
+<div class="row"><small>本地工作台</small><button id="paths" hidden>存储设置</button></div></header>
+
+<main id="work" data-screen>
+<article id="compose">
+<div class="row"><h1>作业排版</h1><button id="peek" class="phone" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12z M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0"/></svg>预览</button></div>
+<textarea id="body" rows="9" spellcheck="false" aria-label="正文与公式">数学练习　｜　二次函数
+
+已知 $f(x)=x^2-4x+3$，求函数的最小值。
+
+解　将原式配方，得
+$$f(x)=(x-2)^2-1$$
+因为 $(x-2)^2\geq 0$，
+所以当 $x=2$ 时，函数取得最小值 $-1$。</textarea>
+<small>行内公式用 $…$，独立公式用 $$…$$。</small>
+<div class="field"><label for="bookA">主字体</label><select id="bookA"><option value="">当前采集图片</option></select></div>
 <div id="mix" hidden>
 <div class="row"><label for="bookB">第二字体</label><select id="bookB"></select></div>
 <div id="mixSettings" hidden>
@@ -46,27 +30,94 @@ header b::before{content:"";width:1.35em;height:1.35em;background:url(/static/ic
 </div><p id="mixStats"></p>
 <small>库模式只使用已入库字形。TTF 和源包含所选库的全部字形。</small>
 </div>
-<dialog id="libraryDialog">
-<div class="row"><h3>字体库</h3><button id="importButton">导入 .wlu</button><input hidden type="file" id="importFile"><button class="close" id="dismiss">完成</button></div>
-<div class="row"><input id="newName" type="text" maxlength="48" placeholder="新库名，如工整、潦草"><button id="createBook">新建空库</button></div>
-<div class="row"><select id="editing" aria-label="编辑字体库"></select><button id="appendBook" class="primary">加入当前采集图片</button><button id="shareBook">导出分享</button><button id="deleteBook">删除库</button></div>
-<p id="bookInfo"></p>
-<div class="row"><input type="text" id="searchGlyph" placeholder="筛选字形，如天地人"><button id="selectPage">选中本页原字</button><button id="clearSelection">清空选择</button></div>
+
+<div class="row runbar"><button id="layoutButton">排版设置</button><button class="primary grow" id="run">生成预览</button></div>
+<p id="status" role="status"></p>
+<details><summary>用字详情</summary><p id="count"></p><p id="report"></p><h3>待采集字符</h3><p id="missing"></p></details>
+</article>
+<article id="preview">
+<div class="row"><button id="backWork" class="phone">‹ 正文</button><strong>纸面预览</strong><button id="photoButton">背景与墨色</button></div>
+<div class="stage"><div id="frame"><canvas id="view"></canvas></div></div>
+<footer><button id="prev">‹</button><span id="page">– / –</span><button id="next">›</button><button id="reset">重置纸面</button></footer>
+<div class="actions center"><button id="font" disabled>TTF</button><button id="zip" disabled>LaTeX 源包</button><button id="pdf" disabled>导出 PDF</button><button id="png" class="primary" disabled>导出照片</button></div>
+</article>
+</main>
+
+<article class="sheet" id="library" data-screen hidden>
+<div class="heading"><div><h1>我的字体库</h1><p id="libraryCount"></p></div>
+<div class="actions"><button id="importButton">导入 .wlu</button><input hidden type="file" id="importFile"><button class="primary" id="newBook">＋ 新建字体库</button></div></div>
+<div id="shelves"></div>
+<div class="empty" id="noBooks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 4h4v16H4z M11 4v16 M14 5l4-1 3 15-4 1z"/></svg><h2>还没有字体库</h2><p>导入一份 .wlu 文件，或新建一个库来收集自己的字迹。</p></div>
+</article>
+
+<article class="sheet" id="detailPage" data-screen hidden>
+<button class="back" data-to="library">‹ 我的字体库</button>
+<div class="heading"><div><h1 id="bookTitle"></h1><p id="bookInfo"></p></div>
+<div class="actions"><button id="bookMenu">管理</button><button id="useBook" class="primary">用于排版</button></div></div>
+<div class="searchbar"><input type="search" id="searchGlyph" placeholder="搜索映射文字" aria-label="搜索字形"><button id="selectPage">选中本页</button><button id="clearSelection" hidden>取消选择</button></div>
 <div id="samplesGrid" class="glyphs"></div>
-<div class="row"><button id="priorGlyphs">上一页</button><small id="glyphPage"></small><button id="moreGlyphs">下一页</button><button id="removeGlyphs">移除选中</button></div>
-<hr><h3>用选中的字迹生成候选</h3>
-<p>本机用近邻回归学习所选字的笔画分布，在系统字形上推算新字。仅勾选采纳的候选会存进当前库。</p>
-<div class="row"><input id="targets" type="text" placeholder="输入要生成的汉字，每次最多 48 个"><button id="suggest">试生成</button></div>
+<div id="noGlyphs" class="empty"><h2 id="emptyText"></h2><button id="addHere" class="primary">采集字样</button></div>
+<footer id="pageTools"><button id="priorGlyphs">上一页</button><small id="glyphPage"></small><button id="moreGlyphs">下一页</button></footer>
+<div id="selection" hidden>
+<div class="row"><strong id="selectedCount"></strong><button id="toGenerate">参考选中字生成 →</button></div>
+<div class="actions"><button id="remap">改映射</button><button id="copyGlyphs">复制到</button><button id="moveGlyphs">剪切到</button><button id="removeGlyphs" class="danger">删除</button></div>
+</div></article>
+
+<article id="generate" class="sheet narrow" data-screen hidden>
+<button class="back" data-to="detailPage">‹ 返回字形</button>
+<h1>生成候选字</h1><p id="referenceLabel"></p><div id="references" class="glyphs"></div>
+<div class="searchbar"><input id="targets" type="text" placeholder="输入要生成的汉字，最多 48 个"><button id="suggest" class="primary">试生成</button></div>
+<p>候选只在本机预览。勾选满意的写法再采纳，未选项不会保存。</p>
 <div class="glyphs" id="suggestions"></div>
-<div class="row"><button id="accept" class="primary">采纳勾选项</button><button id="discard">放弃候选</button></div>
-<p id="libraryMessage" role="status"></p>
+<div class="actions"><button id="discard">放弃候选</button><button id="accept" class="primary">采纳勾选项</button></div>
+</article>
+
+<article id="capture" data-screen class="sheet narrow" hidden>
+<div class="heading"><h1>字样采集</h1><button id="draftButton">原图草稿</button></div>
+<button id="openGuide" class="wide">选底稿，按顺序抄写</button>
+<p>常用字表 · 《千字文》 · 自选文章</p>
+<label class="upload">＋ 添加手写图片<input type="file" hidden multiple accept="image/*" id="samples"></label>
+<p>一格一字。裁齐网格后上传，再核对页码和行列。</p>
+<div id="cards"></div>
+<div class="field"><label for="editing">保存到</label><select id="editing"></select><button id="newCapture">新建</button></div>
+<div class="actions"><button id="useImages">直接排版</button><button id="appendBook" class="primary grow">加入字体库</button></div>
+</article>
+
+<dialog id="draftDialog"><h2>原图草稿</h2><p>仅保存在本机，与字体库分开管理。</p>
+<div class="actions"><button id="save">保存原图草稿</button><button id="load">载入草稿</button><button id="forget" class="danger">清除草稿</button></div></dialog>
+<dialog id="layoutDialog"><h2>排版设置</h2>
+<div id="layout"></div>
+<div id="autoFill"><div class="row">临时补字<select id="mode"><option value="off">仅用原笔迹</option><option value="used">仅补正文缺字</option><option value="full">扩展至 6,763 个汉字</option></select></div>
+<p>临时补字仅作用于本次输出，不会自动加入字体库。</p></div>
+<label><input id="vary" type="checkbox" checked> 同字随机换写法</label>
+<div class="row"><small>随机种子</small><input id="seed" type="number" min="0" value="42"><button id="shuffle">换一版</button></div>
+<div id="variation"></div>
+
 </dialog>
-<dialog id="storageDialog"><h3>本机存储</h3><p id="storageText" style="white-space:pre-wrap"></p>
-<p>切换目录会载入新目录中的库，旧文件保留在原处。删除配置前请导出默认目录里的字体库并备份原图。外部目录不会随配置删除。</p>
-<div class="row"><button id="pickLibrary">选择字体目录</button><button id="pickExport">选择导出目录</button><button id="closePaths">完成</button></div></dialog>
-<button id="openGuide" class="primary wide">选底稿，按顺序抄写</button>
-<p>常用字表 · 《千字文》 · 自选文章。每页 100 格，按页上传后自动配字。</p>
-<label class="upload">＋　直接添加手写图片<input type="file" hidden multiple accept="image/*" id="samples"></label>
+<dialog id="photoDialog"><h2>背景与墨色</h2>
+<label class="upload">＋　上传桌面照片<input hidden type="file" accept="image/*" id="desk"></label>
+<p>选择一张带空白纸的照片，拖动四个绿点，对准纸张四角。</p>
+<button id="clear" class="wide">使用纯色纸张</button>
+<hr><h3>墨色与光影</h3>
+<div class="row">笔墨颜色<input type="color" value="#1d3152" id="ink"></div><br>
+<div id="texture"></div>
+<div class="row"><small>笔画放大 · 纸面原稿</small><button id="reroll">换一组墨迹</button></div>
+<canvas id="detail" width="540" height="156" style="margin:8px 0;background:#fffefa;border-radius:6px"></canvas>
+<p>两项调至 0 可关闭墨迹变化。断墨只影响照片，不改变 PDF 和字体。</p>
+<div id="light"></div><button class="wide" id="defaults">恢复默认墨色与光影</button><hr>
+
+<p>PDF 保留干净排版。照片包含当前页的背景、透视和光影。</p></dialog>
+<dialog id="menuDialog"><h2>管理字体库</h2>
+<button id="renameBook">重命名</button><button id="collectHere">采集字样</button><button id="shareBook">导出分享</button><button id="deleteBook" class="danger">删除字体库</button></dialog>
+<dialog id="nameDialog"><h2 id="nameHeading"></h2><p id="nameHint"></p>
+<input class="wide" id="newName" type="text" maxlength="48" placeholder="库名，如工整、潦草" autofocus>
+<button class="primary wide" id="createBook">保存</button></dialog>
+<dialog id="mappingDialog"><h2>修改文字映射</h2><div class="compare"><div id="mappingPreview"></div><span id="oldChar"></span> → <input type="text" id="mapChar" aria-label="新的对应文字" autofocus></div>
+<p>只修改这一份写法，原笔迹和目标字已有的写法都会保留。</p><button id="confirmMap" class="primary wide">保存映射</button></dialog>
+<dialog id="transferDialog"><h2 id="transferTitle"></h2><p id="transferInfo"></p>
+<select id="destination" class="wide" aria-label="目标字体库"></select>
+<input type="text" id="destinationName" class="wide" placeholder="输入新库名" maxlength="48" hidden>
+<button class="primary wide" id="confirmTransfer">确认</button></dialog>
 <dialog id="guide">
 <div class="row"><h3>抄写采集</h3><button id="closeGuide">关闭</button></div>
 <div class="row"><select id="source" aria-label="抄写底稿"><option value="common">常用字顺序表</option><option value="classic">《千字文》简体</option><option value="custom">自选文章</option></select><button id="downloadGuide">下载整份 PDF</button></div>
@@ -79,41 +130,8 @@ header b::before{content:"";width:1.35em;height:1.35em;background:url(/static/ic
 <p>从左到右逐行抄写，漏字请留空。将照片裁到完整的 10 × 10 网格。多张照片按文件名数字顺序从当前页连续配字，上传后可改页码。</p>
 <label class="upload"><span id="fromPage">上传本页</span><input id="guidedFiles" type="file" hidden multiple accept="image/*"></label>
 <p id="guideMsg" role="status"></p></dialog>
-<details><summary>原图草稿 · 仅本机</summary><div class="row"><button id="save">保存原图草稿</button><button id="load">载入草稿</button></div></details>
-<div id="cards"></div><div class="row"><small id="count">未添加字样 · 使用楷体预览</small><button disabled id="font">下载 TTF</button></div>
-<div id="autoFill"><div class="row">临时补字<select id="mode"><option value="off">仅用原笔迹</option><option value="used">仅补正文缺字</option><option value="full">扩展至 6,763 个汉字</option></select></div>
-<p>临时补字仅作用于本次输出，不会自动加入字体库。</p></div>
-<label><input id="vary" type="checkbox" checked> 同字随机换写法</label>
-<div class="row"><small>随机种子</small><input id="seed" type="number" min="0" value="42"><button id="shuffle">换一版</button></div>
-<div id="variation"></div>
-<details><summary>查看补字与多写结果</summary><p id="report">排版后显示</p></details>
-<hr><h3><span>02</span>正文与公式</h3>
-<textarea id="body" rows="10" spellcheck="false">数学练习　｜　二次函数
-
-已知 $f(x)=x^2-4x+3$，求函数的最小值。
-
-解　将原式配方，得
-$$f(x)=(x-2)^2-1$$
-因为 $(x-2)^2\geq 0$，
-所以当 $x=2$ 时，函数取得最小值 $-1$。</textarea>
-<p>用 $…$ 写行内公式，$$…$$ 写独立公式。公式保留数学字体。</p>
-<div id="layout"></div>
-<button class="primary wide" id="run">生成字体并排版</button>
-<p id="status" role="status"></p>
-<details><summary>查看待采集字符</summary><p id="missing"></p></details>
-</aside>
-<section><div class="row"><small>纸面预览　/　A4</small><button id="reset">重置纸面位置</button></div><div class="stage"><div id="frame"><canvas id="view"></canvas></div></div>
-<footer><button id="prev">‹</button><span id="page">– / –</span><button id="next">›</button></footer></section>
-<aside><h3><span>03</span>纸张与背景</h3>
-<label class="upload">＋　上传桌面照片<input hidden type="file" accept="image/*" id="desk"></label>
-<p>选择一张带空白纸的照片，拖动四个绿点，对准纸张四角。</p>
-<button id="clear" class="wide">使用纯色纸张</button>
-<hr><h3><span>04</span>墨色与光影</h3>
-<div class="row">笔墨颜色<input type="color" value="#1d3152" id="ink"></div><br>
-<div id="texture"></div>
-<div class="row"><small>笔画放大 · 纸面原稿</small><button id="reroll">换一组墨迹</button></div>
-<canvas id="detail" width="540" height="156" style="margin:8px 0;background:#fffefa;border-radius:6px"></canvas>
-<p>两项调至 0 可关闭墨迹变化。断墨只影响照片，不改变 PDF 和字体。</p>
-<div id="light"></div><button class="wide" id="defaults">恢复默认墨色与光影</button><hr>
-<p>PDF 是干净的排版稿。导出照片会保存当前页的背景、透视和光影效果。</p><p>刷新会清空未保存内容。<a id="forget" href="#">清除本机原图草稿</a>，不会删除已保存的字体库。</p></aside></main>
-<script src="/static/ink.js"></script><script src="/static/fontkit.js"></script><script src="/static/learner.js"></script><script src="/static/studio.js"></script><script src="/static/guide.js"></script><script src="/static/books.js"></script><script src="/static/mobile.js"></script></html>
+<dialog id="storageDialog"><h3>本机存储</h3><p id="storageText" style="white-space:pre-wrap"></p>
+<p>切换目录会载入新目录中的库，旧文件保留在原处。删除配置前请导出默认目录里的字体库并备份原图。外部目录不会随配置删除。</p>
+<div class="row"><button id="pickLibrary">选择字体目录</button><button id="pickExport">选择导出目录</button><button id="closePaths">完成</button></div></dialog>
+<div id="libraryMessage" role="status" hidden></div>
+<script src="/static/ink.js"></script><script src="/static/fontkit.js"></script><script src="/static/learner.js"></script><script src="/static/studio.js"></script><script src="/static/guide.js"></script><script src="/static/books.js"></script><script src="/static/mobile.js"></script><script src="/static/navigation.js"></script></html>

@@ -2,7 +2,7 @@
 
 ## Windows 运行配置
 
-桌面版启动后创建 %APPDATA%\WriteLikeU\config\settings.json。使用「存储」按钮选择目录，变更会立即保存。可在退出软件后手工编辑 JSON。version 为 1，libraries 和 exports 为绝对目录。路径通过系统目录选择器取得，不在程序安装目录内写入用户数据。
+桌面版启动后创建 %APPDATA%\WriteLikeU\config\settings.json。使用「存储设置」按钮选择目录，变更会立即保存。可在退出软件后手工编辑 JSON。version 为 1，libraries 和 exports 为绝对目录。路径通过系统目录选择器取得，不在程序安装目录内写入用户数据。
 
 | 内容 | 默认位置 | 删除配置目录后的结果 |
 |---|---|---|
@@ -36,4 +36,4 @@ npm ci --prefix electron
 - release.py 在独立空目录构建，只复制列出的应用代码、图标、静态资源、内置底稿、必要的 Electron 运行时和 MathJax 离线组件、许可证。不会遍历复制用户选择的目录或整个 static/。完成 APK 签名验证、文件清单、路径和跨端资源内容检查后，才整体移入版本目录。
 - 配置文件、签名材料、字体库、原始照片、正文、缓存和样例导出不属于发布输入。即使本机仍有配置也不会自动带入。不要用个人材料替换清单中规定的公共示例或把敏感信息直接写进源代码。发布源码前检查 Git 暂存区，忽略规则无法移除已提交的文件。
 - .wlu 包含可复用的笔迹。PDF 可看到正文和实际字形，PNG 可能含桌面照片和环境信息，TTF 与 LaTeX 源包可包含所选两库的所有写法。这些由用户主动导出的内容不会自动加入软件分发包。分享前检查实际内容和底字字体的分发许可。
-- 本地测试包括 node test_books.js、node test_ink.js、python test_mix.py、python test_app.py、python test_guided.py、python test_variants.py 和 python test_thousand.py。安装 Electron 后可运行 electron\node_modules\.bin\electron.cmd test_ui.cjs 验证选字、采纳、双库持久化和排版。应在 Android 模拟器或手机验证导入、离线公式、PDF 保存与分享。
+- 本地测试包括 node test_books.js、node test_ink.js、python test_mix.py、python test_app.py、python test_guided.py、python test_variants.py 和 python test_thousand.py。安装 Electron 后可运行 electron\node_modules\.bin\electron.cmd test_ui.cjs 验证页面切换、改名、映射纠正、跨库复制与剪切、选字、采纳、双库持久化和排版。应在 Android 模拟器或手机验证底部导航、系统返回、选中后出现的操作栏、导入、离线公式、PDF 保存与分享。

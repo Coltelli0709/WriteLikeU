@@ -74,6 +74,16 @@ public class MainActivity extends Activity {
             }
         });
         web.loadUrl("https://"+HOST+"/static/index.html");
+        if(android.os.Build.VERSION.SDK_INT>=33){
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::backInStudio);
+        }
+    }
+    @Override public void onBackPressed(){backInStudio();}
+    private void backInStudio(){
+        web.evaluateJavascript("typeof window.wluBack==='function' && window.wluBack()",handled->{
+            if(!"true".equals(handled))moveTaskToBack(true);
+        });
     }
     public class Exports {
         private ByteArrayOutputStream buffer;

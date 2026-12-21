@@ -29,7 +29,7 @@ else {
     session.defaultSession.setPermissionRequestHandler((_,__,cb)=>cb(false))
     const store=require('./store')(configDir,app.getPath('downloads'),path.dirname(process.execPath))
     function trusted(e){
-      if(!win||e.sender!==win.webContents||e.senderFrame.url!==origin+'/')throw Error('不允许的请求')
+      if(!win||e.sender!==win.webContents||e.senderFrame.url.split('#')[0]!==origin+'/')throw Error('不允许的请求')
     }
     ipcMain.handle('wlu:books',(e,...args)=>{trusted(e);return store.books(...args)})
     ipcMain.handle('wlu:paths',async(e,key)=>{

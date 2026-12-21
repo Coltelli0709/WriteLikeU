@@ -30,6 +30,7 @@ function status(msg,bad=false){$('status').textContent=msg;$('status').className
 const exportsList=['pdf','font','zip','png']
 function dirty(){
  revision++
+ $('peek').disabled=true
  for(const key of exportsList) $(key).disabled=true
  status('内容已修改，请重新排版。')
 }
@@ -47,7 +48,7 @@ async function addCards(items){
  await readyGuides
  for(const {file,values,plan,index} of items){
   let img
-  try{img=await readImage(file)}catch{status('无法读取字样图片',true);continue}
+  try{img=await readImage(file)}catch{tell('无法读取字样图片');continue}
   const card=document.createElement('div')
   card.className='sample';card.file=file
   card.innerHTML='<div class="row"><small>按格填写对应文字</small><button>移除</button></div><canvas></canvas><input name="chars" placeholder="例如 天地玄黄"><div class="row">'+
@@ -153,7 +154,8 @@ $('forget').onclick=async e=>{
  e.preventDefault()
  if(confirm('删除保存的原图草稿？当前页面上的字样和具名字体库会保留。'))await library('delete')
 }
-$('run').onclick=async()=>{
+$('run').onclick=async event=>{
+ const showPreview=!!event&&$('work').hidden===false
  const id=revision,data=new FormData()
  for(const k of ['body','size','leading','mode','seed','jitter'])data.append(k,$(k).value)
  data.append('vary',$('vary').checked?'1':'0')
@@ -188,6 +190,8 @@ $('run').onclick=async()=>{
   $('missing').textContent=r.missing||'正文中的字母、汉字和数字已覆盖'
   status('排版完成 · '+r.missing.length+' 个不同字符使用默认字体。\n'+r.warnings.join('\n'),!!r.warnings.length)
   for(const k of exportsList)$(k).disabled=k==='font'&&!r.font
+  $('peek').disabled=false
+  if(showPreview&&isPhone()&&!$('work').hidden&& !$('layoutDialog').open)go('preview')
  }catch(e){status(e.message,true)}finally{$('shuffle').disabled=$('run').disabled=false}
 }
 async function show(n){
@@ -303,4 +307,4 @@ function draw(){
  }
  ctx.putImageData(pixels,0,0)
 }
-window.addEventListener('DOMContentLoaded',()=>{reset();$('run').click()})
+window.addEventListener('DOMContentLoaded',()=>{reset();$('run').onclick()})
