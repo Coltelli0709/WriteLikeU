@@ -1,11 +1,12 @@
 {
   "name": "writelikeu",
   "productName": "WriteLikeU",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "main": "main.js",
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
     "electron": "33.4.11",
+    "mathjax": "^3.2.2",
     "resedit": "^2.0.3"
   }
 }

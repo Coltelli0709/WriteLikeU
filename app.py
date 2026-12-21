@@ -11,7 +11,9 @@ from flask import Flask, request, abort
 from sheets import sheet_pdf
 from handwriting import base, fit, profile, synthesize, alternates, gbhan
 import random
-import hashlib
+import hashlib, json
+from collections import deque
+from base64 import b64decode
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 96 * 1024 * 1024
@@ -65,6 +67,10 @@ def cached_font():
     target=set(request.form["body"])
     if mode=="full": target.difference_update(gbhan())
     key=[mode,"".join(sorted(c for c in target if '一'<=c<='\u9fff')) if mode!="off" else ""]
+    if 'library' in request.files:
+        data=request.files['library'].stream
+        key.append(hashlib.sha256(data.read()).digest())
+        data.seek(0)
     for k in ("chars","cols","rows","threshold","margin"):
         key.append(request.form.getlist(k))
     for file in request.files.getlist("sample"):
@@ -74,12 +80,21 @@ def cached_font():
         last_font=(key,makefont())
     return last_font[1]
 
-def makefont():
-    glyphs={".notdef":TTGlyphPen(None).glyph(),"space":TTGlyphPen(None).glyph()}
-    metrics={".notdef":(1000,0),"space":(300,0)}
-    cmap={32:"space"}
-    variants={}
-    samples=[]
+def input_masks():
+    if "library" in request.files:
+        entries=json.load(request.files["library"].stream)
+        if not isinstance(entries,list) or not 1<=len(entries)<=20000:
+            raise ValueError("字体库为空或超过限制")
+        for item in entries:
+            if not isinstance(item,dict): raise ValueError("无效字形")
+            ch,bits=item.get("char"),item.get("bits")
+            if not isinstance(ch,str) or not re.fullmatch(r"[^\s\x00-\x1f\ud800-\udfff□]",ch) or ord(ch)>65535:
+                raise ValueError("字体库字符不支持")
+            if not isinstance(bits,str) or len(bits)!=2732: raise ValueError("字形长度错误")
+            raw=b64decode(bits,validate=True)
+            if len(raw)!=2048: raise ValueError("字形需要 128 × 128 像素")
+            yield ch,np.unpackbits(np.frombuffer(raw,dtype=np.uint8)).reshape(128,128),"字体库"
+        return
     for i,file in enumerate(request.files.getlist("sample")):
         chars="".join(request.form.getlist("chars")[i].split())
         cols,rows,cutoff,margin=[int(request.form.getlist(k)[i]) for k in ("cols","rows","threshold","margin")]
@@ -99,16 +114,24 @@ def makefont():
             r,c=divmod(j,cols)
             cell=gray.crop(((c+margin)*w,(r+margin)*h,(c+1-margin)*w,(r+1-margin)*h))
             if max(cell.size)>600: cell.thumbnail((600,600))
-            names=variants.setdefault(ch,[])
-            name=f"uni{ord(ch):04X}"+(f".alt{len(names)}" if names else "")
-            mask=np.asarray(cell)<cutoff
-            try:
-                glyphs[name],metrics[name]=glyph(mask,ch)
-            except ValueError as error:
-                raise ValueError(f"图片 {i+1} 第 {r+1} 行第 {c+1} 列，{error}。漏写可把对应字替换成 □。") from error
-            if '一'<=ch<='\u9fff': samples.append((ch,profile(mask)))
-            names.append(name)
-            cmap.setdefault(ord(ch),name)
+            yield ch,np.asarray(cell)<cutoff,f"图片 {i+1} 第 {r+1} 行第 {c+1} 列"
+
+def makefont():
+    glyphs={".notdef":TTGlyphPen(None).glyph(),"space":TTGlyphPen(None).glyph()}
+    metrics={".notdef":(1000,0),"space":(300,0)}
+    cmap={32:"space"}
+    variants={}
+    samples=[]
+    for ch,mask,source in input_masks():
+        names=variants.setdefault(ch,[])
+        name=f"uni{ord(ch):04X}"+(f".alt{len(names)}" if names else "")
+        try:
+            glyphs[name],metrics[name]=glyph(mask,ch)
+        except ValueError as error:
+            raise ValueError(f"{source}，{error}。漏写可把对应字替换成 □。") from error
+        if '一'<=ch<='\u9fff' and "library" not in request.files: samples.append((ch,profile(mask)))
+        names.append(name)
+        cmap.setdefault(ord(ch),name)
     if len(cmap)==1: return b"",{},set(),{}
     generated=set()
     mode=request.form.get("mode","off")
@@ -168,6 +191,15 @@ def document(body,chars,generated,extra):
     vary=request.form.get("vary","1")=="1"
     last={}
     pools={}
+    plan={}
+    if "library" in request.files:
+        sequence=json.loads(request.form.get("sequence","{}"))
+        if not isinstance(sequence,dict): raise ValueError("混排序列错误")
+        for char,indices in sequence.items():
+            if char not in chars or not isinstance(indices,list) or any(
+                type(n) is not int or not 0<=n<chars[char] for n in indices
+            ): raise ValueError("混排字形编号错误")
+            plan[char]=deque(indices)
     for n in range(1,min(20,max(chars.values(),default=1))):
         for family,prefix in [('newCJKfontfamily','myhan'),('newfontfamily','myroman')]:
             header+=f"\\{family}\\{prefix}{chr(64+n)}[RawFeature=+ss{n:02}]{{Hand.ttf}}\n"
@@ -190,7 +222,10 @@ def document(body,chars,generated,extra):
             elif ch in chars or ch in generated:
                 choices=chars.get(ch,1)
                 index=0
-                if vary and choices>1:
+                if "library" in request.files:
+                    if not plan.get(ch): raise ValueError("混排序列缺少对应字形")
+                    index=plan[ch].popleft()
+                elif vary and choices>1:
                     if not pools.get(ch):
                         pool=pools[ch]=list(range(choices))
                         rng.shuffle(pool)

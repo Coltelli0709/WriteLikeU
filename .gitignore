@@ -4,3 +4,12 @@ __pycache__/
 .venv/
 node_modules/
 
+/config/
+*.wlu
+*.keystore
+*.p12
+*.jks
+.env
+.env.*
+*.local.json
+

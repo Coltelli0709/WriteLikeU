@@ -137,7 +137,7 @@ $('save').onclick=async()=>{
  const items=[...$('cards').children].map(card=>({file:card.file,plan:card.plan,index:card.index,values:[...card.querySelectorAll('input')].map(el=>el.value)}))
  if(!items.length)return alert('请先添加字样')
  try{
-  if(await library('get')&&!confirm('用当前字样替换已保存的字样库？'))return
+  if(await library('get')&&!confirm('用当前字样替换已保存的原图草稿？'))return
   await library('put',items);alert('已保存 '+items.length+' 张字样')
  }catch{alert('保存失败，请检查浏览器本地存储空间')}
 }
@@ -147,18 +147,20 @@ $('load').onclick=async()=>{
   if(!items)return alert('尚无已保存字样')
   if($('cards').children.length&&!confirm('将已保存的字样追加到当前列表？'))return
   await addCards(items)
- }catch{alert('无法读取字样库')}
+ }catch{alert('无法读取原图草稿')}
 }
 $('forget').onclick=async e=>{
  e.preventDefault()
- if(confirm('删除浏览器中保存的字样库？当前页面上的字样会保留。'))await library('delete')
+ if(confirm('删除保存的原图草稿？当前页面上的字样和具名字体库会保留。'))await library('delete')
 }
 $('run').onclick=async()=>{
  const id=revision,data=new FormData()
  for(const k of ['body','size','leading','mode','seed','jitter'])data.append(k,$(k).value)
  data.append('vary',$('vary').checked?'1':'0')
  if(!$('body').value.trim())return status('请输入正文',true)
- for(const card of $('cards').children){
+ let plan
+ try{plan=renderBooks(data)}catch(e){return status(e.message,true)}
+ if(!plan)for(const card of $('cards').children){
   data.append('sample',card.file)
   for(const el of card.querySelectorAll('input')){
    if(!el.value.trim()||!el.checkValidity())return status('请填写字样文字并检查行列、阈值和裁边',true)
@@ -167,16 +169,21 @@ $('run').onclick=async()=>{
  }
  $('shuffle').disabled=$('run').disabled=true;status('正在提取字样、生成字体并排版。批量补字请稍候…')
  try{
-  const response=await fetch('/render',{method:'POST',body:data,headers:{'X-Studio':'1'}})
-  if(response.status===413)throw Error('素材合计请控制在 96 MB 以内')
-  if(!response.headers.get('Content-Type')?.includes('json'))throw Error('排版服务异常，请检查启动窗口')
-  const r=await response.json()
+  let r
+  if(mobile) r=await renderMobile(data,plan)
+  else {
+   const response=await fetch('/render',{method:'POST',body:data,headers:{'X-Studio':'1'}})
+   if(response.status===413)throw Error('素材合计请控制在 96 MB 以内')
+   if(!response.headers.get('Content-Type')?.includes('json'))throw Error('排版服务异常，请检查启动窗口')
+   r=await response.json()
+  }
   if(id!==revision)return
   if(r.error)throw Error(r.error)
   result=r
   await show(0)
   if(id!==revision)return
-  $('count').textContent='原字 '+r.count+' · 补字 '+r.generated
+  summaryMix(plan)
+  $('count').textContent='可用字 '+r.count+' · 临时补字 '+r.generated
   $('report').textContent='多种写法　'+(Object.entries(r.variants).map(([k,v])=>k+'×'+v).join('、')||'无')+'。正文补字　'+(r.estimated||'无')
   $('missing').textContent=r.missing||'正文中的字母、汉字和数字已覆盖'
   status('排版完成 · '+r.missing.length+' 个不同字符使用默认字体。\n'+r.warnings.join('\n'),!!r.warnings.length)
@@ -187,7 +194,7 @@ async function show(n){
  page=n
  $('prev').disabled=n===0;$('next').disabled=n===result.pages.length-1
  $('page').textContent=(n+1)+' / '+result.pages.length
- const img=await readImage('data:image/png;base64,'+result.pages[n])
+ const img=await readImage(mobile?result.pages[n]:'data:image/png;base64,'+result.pages[n])
  if(page!==n)return
  const tmp=document.createElement('canvas');tmp.width=img.width;tmp.height=img.height
  const g=tmp.getContext('2d');g.drawImage(img,0,0)
@@ -198,10 +205,9 @@ async function show(n){
 $('prev').onclick=()=>show(page-1);$('next').onclick=()=>show(page+1)
 for(const k of exportsList)$(k).onclick=()=>{
  if(k==='png'&&queued)draw()
- const a=document.createElement('a')
- a.download=k==='font'?'Hand.ttf':'WriteLikeU'+(k==='png'?'-'+(page+1):'')+'.'+k
- a.href=k==='png'?view.toDataURL():'data:application/octet-stream;base64,'+result[k]
- a.click()
+ const name=k==='font'?'Hand.ttf':'WriteLikeU'+(k==='png'?'-'+(page+1):'')+'.'+k
+ if(k==='png')view.toBlob(blob=>downloadBlob(name,blob))
+ else downloadBlob(name,mobile?result.pdf:new Blob([Uint8Array.from(atob(result[k]),v=>v.charCodeAt(0))]))
 }
 function fit(){
  const rect=$('frame').parentNode.getBoundingClientRect()
@@ -297,4 +303,4 @@ function draw(){
  }
  ctx.putImageData(pixels,0,0)
 }
-reset();$('run').click()
+window.addEventListener('DOMContentLoaded',()=>{reset();$('run').click()})

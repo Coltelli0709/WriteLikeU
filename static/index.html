@@ -1,5 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WriteLikeU · 手写工坊</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
 <style>
 *{box-sizing:border-box}body{margin:0;color:#273631;background:#faf9f5;font:14px/1.65 "Microsoft YaHei",sans-serif;--green:#226451}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{height:68px;padding:0 2vw;border-bottom:1px solid #deded6;background:white}b{font:italic bold 26px Georgia;color:var(--green)}small,p,summary{font-size:12px;color:#68746f}p{margin:8px 0}main{display:grid;grid-template-columns:minmax(312px,26%) 1fr minmax(252px,21%);height:calc(100vh - 68px)}aside{padding:20px;overflow:auto}h3{font-size:15px;margin:0 0 12px}h3 span{font:italic 17px Georgia;color:#ad6b40;margin-right:10px}hr{border:none;border-top:1px solid #deded6;margin:20px 0}button,.upload,input,textarea{font:inherit;color:inherit;border:1px solid #d7dbd4;border-radius:7px;background:white;padding:7px 11px;min-width:0}button,.upload,summary{cursor:pointer}button:hover,.upload:hover{border-color:#46816a;background:#edf5ed}button:disabled{opacity:.45;cursor:default}.primary{background:var(--green);color:white;border-color:transparent}.primary:hover{background:#174c3d}.wide,.upload,textarea{display:block;width:100%}.upload{text-align:center;border:1px dashed #92ac9e;color:var(--green);padding:13px 4px}textarea{resize:vertical;padding:12px;font:15px/1.85 Consolas,"Microsoft YaHei";margin-bottom:8px}input[type=range]{width:100%;accent-color:var(--green);padding:0;margin:9px 0 14px}input[type=color]{width:53px;height:32px;padding:4px}output{color:var(--green);font:14px Consolas}section{background:#e5e4dd;background-image:radial-gradient(#d1d0c9 .8px,transparent .8px);background-size:14px 14px;display:flex;flex-direction:column;min-width:0;min-height:0;padding:16px 22px}.stage{position:relative;flex:1;margin:14px 0;min-height:0}#frame{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 12px 28px #37270e28,0 2px 4px #37270e14}canvas{width:100%;display:block}.pin{width:18px;height:18px;position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:#24836b;border:3px solid white;cursor:move;box-shadow:0 1px 6px #0005;touch-action:none}footer{justify-content:center}footer button{padding:2px 12px}.sample{background:#eeefe9;padding:10px;margin-top:10px;border-radius:8px}.sample input{width:100%;padding:4px}.sample canvas{max-height:200px;object-fit:contain;margin:6px 0}.sample button{padding:1px 6px}#status{white-space:pre-wrap;overflow-wrap:anywhere}#status.bad{color:#b14728}#missing{max-height:128px;overflow:auto;overflow-wrap:anywhere}.row button{font-size:13px}
@@ -12,9 +13,57 @@ dialog::backdrop{background:#12251e77}#guideGrid{display:grid;grid-template-colu
 .sample input[name=chars]{font-family:monospace}.sample select{max-width:72%}
 header b{color:#587995;display:inline-flex;align-items:center;vertical-align:middle;gap:9px}
 header b::before{content:"";width:1.35em;height:1.35em;background:url(/static/icon.svg) center/contain no-repeat}
+#libraryDialog{width:min(720px,96vw);max-height:92vh}
+#libraryDialog .row{flex-wrap:wrap;justify-content:flex-start;margin:8px 0}
+#libraryDialog button{padding:6px 10px}
+#libraryDialog input[type=text]{flex:1}
+#libraryDialog .close{margin-left:auto}
+.glyphs{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px}
+.glyphs button{line-height:1.3;font-size:12px;overflow:hidden}
+.glyphs button[aria-pressed=true]{background:#d5eee4;box-shadow:inset 0 0 0 2px var(--green)}
+.glyphs canvas{border-radius:4px;margin-bottom:4px}
+#mix{background:#edf3f7;padding:10px;border-radius:8px;margin:8px 0}
+#mix .row{margin:5px 0}
+#mix select,#bookA{max-width:68%}
+#mix input{width:62px}
+#mix svg{width:100%;height:42px;background:white;border-radius:5px}
+#libraryMessage,#storageText{overflow-wrap:anywhere}
+#libraryMessage{position:sticky;bottom:0;background:#faf9f5;padding:7px;color:#265441}
+[hidden]{display:none!important}
+@media(max-width:600px){header b{font-size:17px}header .row{gap:4px}header .row button{font-size:11px;padding:5px}dialog{padding:14px}}
 </style>
 <header><div><b>WriteLikeU</b>　<small>手写工坊　/　本地处理</small></div><div class="row"><button id="pdf" disabled>PDF</button><button id="zip" disabled>LaTeX 源包</button><button id="png" class="primary" disabled>导出照片 ↓</button></div></header>
 <main><aside><h3><span>01</span>我的字样</h3>
+<div class="row"><label for="bookA">主字体</label><select id="bookA"><option value="">当前采集图片</option></select></div>
+<div class="row" style="margin:9px 0"><button id="manage" class="wide">字体库 · 选字生成与分享</button><button id="paths" hidden>存储</button></div>
+<div id="mix" hidden>
+<div class="row"><label for="bookB">第二字体</label><select id="bookB"></select></div>
+<div id="mixSettings" hidden>
+<div class="row"><label for="curve">占比曲线</label><select id="curve"><option value="constant">固定</option><option value="linear">线性</option><option value="smooth">平滑过渡</option><option value="wave">先升后回</option><option value="step">中途切换</option></select></div>
+<div class="row"><label>起点 <input id="start" type="number" min="0" max="100" value="50">%</label><label id="endLabel">终点 <input id="end" type="number" min="0" max="100" value="90">%</label></div>
+<svg viewBox="0 0 200 44" preserveAspectRatio="none"><polyline id="curveLine" fill="none" stroke="#326b95" stroke-width="2"/></svg>
+<small>横轴为正文进度，纵轴为第二字体占比。单库独有的字使用现有字形。</small>
+</div><p id="mixStats"></p>
+<small>库模式只使用已入库字形。TTF 和源包含所选库的全部字形。</small>
+</div>
+<dialog id="libraryDialog">
+<div class="row"><h3>字体库</h3><button id="importButton">导入 .wlu</button><input hidden type="file" id="importFile"><button class="close" id="dismiss">完成</button></div>
+<div class="row"><input id="newName" type="text" maxlength="48" placeholder="新库名，如工整、潦草"><button id="createBook">新建空库</button></div>
+<div class="row"><select id="editing" aria-label="编辑字体库"></select><button id="appendBook" class="primary">加入当前采集图片</button><button id="shareBook">导出分享</button><button id="deleteBook">删除库</button></div>
+<p id="bookInfo"></p>
+<div class="row"><input type="text" id="searchGlyph" placeholder="筛选字形，如天地人"><button id="selectPage">选中本页原字</button><button id="clearSelection">清空选择</button></div>
+<div id="samplesGrid" class="glyphs"></div>
+<div class="row"><button id="priorGlyphs">上一页</button><small id="glyphPage"></small><button id="moreGlyphs">下一页</button><button id="removeGlyphs">移除选中</button></div>
+<hr><h3>用选中的字迹生成候选</h3>
+<p>本机用近邻回归学习所选字的笔画分布，在系统字形上推算新字。仅勾选采纳的候选会存进当前库。</p>
+<div class="row"><input id="targets" type="text" placeholder="输入要生成的汉字，每次最多 48 个"><button id="suggest">试生成</button></div>
+<div class="glyphs" id="suggestions"></div>
+<div class="row"><button id="accept" class="primary">采纳勾选项</button><button id="discard">放弃候选</button></div>
+<p id="libraryMessage" role="status"></p>
+</dialog>
+<dialog id="storageDialog"><h3>本机存储</h3><p id="storageText" style="white-space:pre-wrap"></p>
+<p>切换目录会载入新目录中的库，旧文件保留在原处。删除配置前请导出默认目录里的字体库并备份原图。外部目录不会随配置删除。</p>
+<div class="row"><button id="pickLibrary">选择字体目录</button><button id="pickExport">选择导出目录</button><button id="closePaths">完成</button></div></dialog>
 <button id="openGuide" class="primary wide">选底稿，按顺序抄写</button>
 <p>常用字表 · 《千字文》 · 自选文章。每页 100 格，按页上传后自动配字。</p>
 <label class="upload">＋　直接添加手写图片<input type="file" hidden multiple accept="image/*" id="samples"></label>
@@ -30,10 +79,10 @@ header b::before{content:"";width:1.35em;height:1.35em;background:url(/static/ic
 <p>从左到右逐行抄写，漏字请留空。将照片裁到完整的 10 × 10 网格。多张照片按文件名数字顺序从当前页连续配字，上传后可改页码。</p>
 <label class="upload"><span id="fromPage">上传本页</span><input id="guidedFiles" type="file" hidden multiple accept="image/*"></label>
 <p id="guideMsg" role="status"></p></dialog>
-<div class="row"><button id="save">保存字样到本机</button><button id="load">载入字样</button></div>
+<details><summary>原图草稿 · 仅本机</summary><div class="row"><button id="save">保存原图草稿</button><button id="load">载入草稿</button></div></details>
 <div id="cards"></div><div class="row"><small id="count">未添加字样 · 使用楷体预览</small><button disabled id="font">下载 TTF</button></div>
-<div class="row">补字范围<select id="mode"><option value="used">仅补正文缺字</option><option value="full">扩展至 6,763 个汉字</option><option value="off">仅用原笔迹</option></select></div>
-<p>用样本的宽高、笔画分布和倾斜调整楷体。建议先写一页，单横等简单字无法独立估计风格。</p>
+<div id="autoFill"><div class="row">临时补字<select id="mode"><option value="off">仅用原笔迹</option><option value="used">仅补正文缺字</option><option value="full">扩展至 6,763 个汉字</option></select></div>
+<p>临时补字仅作用于本次输出，不会自动加入字体库。</p></div>
 <label><input id="vary" type="checkbox" checked> 同字随机换写法</label>
 <div class="row"><small>随机种子</small><input id="seed" type="number" min="0" value="42"><button id="shuffle">换一版</button></div>
 <div id="variation"></div>
@@ -66,5 +115,5 @@ $$f(x)=(x-2)^2-1$$
 <canvas id="detail" width="540" height="156" style="margin:8px 0;background:#fffefa;border-radius:6px"></canvas>
 <p>两项调至 0 可关闭墨迹变化。断墨只影响照片，不改变 PDF 和字体。</p>
 <div id="light"></div><button class="wide" id="defaults">恢复默认墨色与光影</button><hr>
-<p>PDF 是干净的排版稿。导出照片会保存当前页的背景、透视和光影效果。</p><p>刷新会清空未保存内容。字样保存在当前浏览器，<a id="forget" href="#">清除已保存字样</a>。</p></aside></main>
-<script src="/static/ink.js"></script><script src="/static/studio.js"></script><script src="/static/guide.js"></script></html>
+<p>PDF 是干净的排版稿。导出照片会保存当前页的背景、透视和光影效果。</p><p>刷新会清空未保存内容。<a id="forget" href="#">清除本机原图草稿</a>，不会删除已保存的字体库。</p></aside></main>
+<script src="/static/ink.js"></script><script src="/static/fontkit.js"></script><script src="/static/learner.js"></script><script src="/static/studio.js"></script><script src="/static/guide.js"></script><script src="/static/books.js"></script><script src="/static/mobile.js"></script></html>

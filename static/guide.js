@@ -43,6 +43,13 @@ $('downloadGuide').onclick=async()=>{
  const type=$('source').value
  const a=document.createElement('a')
  a.download=guideNames[type]+'采集表.pdf'
+ if(mobile){
+  try{
+   const pdf=type==='custom'?mobileSheets(activeSheet):await (await fetch('/static/'+(type==='common'?'sheets':'classic')+'.pdf')).blob()
+   await androidSave(a.download,pdf)
+  }catch(e){$('guideMsg').textContent=e.message}
+  return
+ }
  if(type==='custom'){
   try{
    const response=await fetch('/sheets',{method:'POST',headers:{'X-Studio':'1'},body:new URLSearchParams({chars:activeSheet})})
